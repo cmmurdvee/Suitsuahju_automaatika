@@ -104,9 +104,3 @@ Kaitsediood on koostule lisatud ja sisse/välja test on läbitud. Pideva töö p
 ## Ekraan
 
 VCC → 3,3 V; GND → GND. LED taustvalgus on katsetatud **47 Ω kaudu 3,3 V** pealt. CS/RESET/DC/SPI/touch ühendused on klemmide tabelis. T_IRQ ja SD-kaardi eraldi viigud on ühendamata. Tarkvara kasutab ILI9341 ja XPT2046 draiverit ning landscape 320 × 240 kuva; tootemooduli täpne tootjatähis pole kinnitatud.
-
-## RJ45 ja mehaanika
-
-Planeeritud märgised: Temp 1, Temp 2, Liha 1, Liha 2, Servo 1, Servo 2. Need on kohandatud anduri-/toiteühendused, mitte Ethernet ega PoE. RJ45 kontaktide ühtset nummerdust pole selles paketis kinnitatud: määra ja dokumenteeri iga pesa kontaktid enne kaablite tegemist. Servo voolutaluvust ei saa järeldada PoE koguvõimsusest; kontrolli konkreetset pesa, kontakte, juhet ja pingelangu.
-
-AM2302 ja summer jäävad karbi külge otse siseühendustega. Olemasolev neljakanaliline SRD-05VDC-SL-C releemoodul ei kuulu praegusesse 5 V ventilaatori elektriskeemi. Hilisem 230 V väljund vajab eraldi sobivat korpust ja lahendust; käesolev demo seda ei kasuta.
