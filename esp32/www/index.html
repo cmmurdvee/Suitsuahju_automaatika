@@ -1,0 +1,65 @@
+<!doctype html><html lang="et"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Suitsuahi</title>
+<style>
+:root{font:16px system-ui;color:#e8eef4;background:#101820}body{max-width:980px;margin:auto;padding:20px}header{display:flex;justify-content:space-between;align-items:center;gap:10px}h1{font-size:1.6rem}h2{font-size:1.15rem;color:#ffbb72}section{background:#1b2935;border:1px solid #354654;border-radius:14px;padding:18px;margin:16px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px}.card{background:#243644;border-radius:9px;padding:14px}.card strong{display:block;font-size:1.8rem;margin-top:7px}label{display:block;margin:10px 0;color:#cad6df}input{box-sizing:border-box;display:block;width:100%;border:1px solid #526775;border-radius:6px;background:#101e29;color:white;padding:10px;font-size:1rem}input[type=checkbox]{display:inline;width:auto}button{padding:12px 18px;border:0;border-radius:8px;background:#f7ad64;color:#14212a;font-weight:700;cursor:pointer;margin:4px 6px 4px 0}button.stop{background:#f39a98}button:disabled{opacity:.5}small,.muted{color:#abbfcd}.badge{background:#384957;border-radius:20px;padding:8px 12px}.warning{color:#ffc493}#message{min-height:1.4em;color:#ffd196}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px;border-bottom:1px solid #354654}details{margin-top:14px}summary{cursor:pointer}#connection{color:#aacbbb}code{color:#ffca92}p{line-height:1.5}fieldset{border:0;padding:0}footer{margin:24px 0}
+</style>
+<header><h1>🔥 Suitsuahi</h1><span class="badge" id="mode">Ühendan…</span></header><div id="connection" role="status">Ootan kontrollerit.</div>
+<p id="message" role="status"></p>
+<section><h2>Ülevaade</h2><div class="grid" id="readings"></div><p><b id="status">PEATATUD</b> · Kambri keskmine <b id="average">—</b> · Siht <b id="target">—</b></p><p id="commands"></p><small id="outputs"></small><div><button id="start">Käivita</button><button id="stop" class="stop">Peata</button></div><div id="warnings" class="warning" aria-live="polite"></div></section>
+<section><h2>Temperatuuride ajalugu ja prognoos</h2><p id="eta">Kogun näite…</p><p id="heat" class="warning"></p><canvas id="chart" width="720" height="220" style="width:100%;height:auto" aria-label="Viimase tunni temperatuurigraafik"></canvas><small>Ülemine kamber: oranž · alumine: kollane · liha 1: roheline · liha 2: sinine. Kuni 60 näitu, üks minutis. Ajalugu on ESP32 töömälus; käivitamine alustab uut ajalugu. Prognoos kasutab viimase 5–11 minuti tõusu ja võib küpsemise aeglustudes oluliselt muutuda.</small></section>
+<section><h2>Küpsetamise seaded</h2><form id="settings"><div class="grid">
+<label>Kambri siht, °C<input name="target" type="number" min="25" max="105" step="0.5" required></label>
+</div><div class="grid"><fieldset class="card"><legend><b>Liha 1 · sond T3</b></legend>
+<label>Liha nimetus<input name="food1" maxlength="60"></label>
+<label>Kogus, kg<input name="quantity1_kg" type="number" min="0.1" max="100" step="0.1" required></label>
+<label>Sihttemperatuur, °C<input name="meat1_target" type="number" min="20" max="95" step="0.5" required></label>
+<p id="meat_status_1"></p></fieldset><fieldset class="card"><legend><b>Liha 2 · sond T4</b></legend>
+<label>Liha nimetus<input name="food2" maxlength="60"></label>
+<label>Kogus, kg<input name="quantity2_kg" type="number" min="0.1" max="100" step="0.1" required></label>
+<label>Sihttemperatuur, °C<input name="meat2_target" type="number" min="20" max="95" step="0.5" required></label>
+<p id="meat_status_2"></p></fieldset></div>
+<details><summary>Tehnilised seaded</summary><div class="grid">
+<label>Ületemperatuuri piir, °C<input name="max_temp" type="number" min="35" max="120" step="0.5" required></label>
+<label>Hüsterees ±°C<input name="hysteresis" type="number" min="0.5" max="10" step="0.5" required></label>
+<label>Siibri samm, %<input name="step_percent" type="number" min="1" max="20" required></label>
+<label>Sammude vahe, s<input name="step_seconds" type="number" min="1" max="120" required></label>
+<label>Ventilaatori käivitav temperatuurivahe, °C<input name="fan_delta" type="number" min="1" max="30" step="0.5" required></label></div></details>
+<button>Salvesta seaded</button><small>Salvestatakse ESP32 mällu. Käivitumist pärast voolukatkestust ei taastata.</small></form></section>
+<section id="simulation"><h2>Simulatsioon</h2><p>Need on käsitsi määratud näidud. Siibri liikumine ei muuda temperatuuri automaatselt. „Puudub” matkib anduriviga.</p><form id="simform"><div class="grid" id="siminputs"></div><button>Rakenda näidud</button></form></section>
+<section><h2>Ühendused ja riistvara</h2><p id="display"></p><details><summary>Viiguplaan</summary><table><thead><tr><th>Funktsioon</th><th>Klemm</th><th>GPIO</th></tr></thead><tbody id="pins"></tbody></table><p>Toide: 16 = VIN / +5 V, 17 = GND, 1 = +3,3 V. Ühenda alati meie juhtmestusjuhendi järgi.</p></details><details><summary>Leitud DS18B20 aadressid</summary><pre id="roms">Simulatsioonis pärisandureid ei otsita.</pre><small>Aadressid määratakse mõõtekohtadele config.py failis. Järjekorda automaatselt ei oletata.</small></details></section>
+<footer class="muted">Kahe liha uuendus v1.0.0 · Kohalik ühendus · Internetti pole vaja<br>Servo protsent ja ventilaatori olek tähistavad juhtimiskäsku, mitte mõõdetud tagasisidet.</footer>
+<script>
+const labels={upper:'Kamber ülemine',lower:'Kamber alumine',meat1:'Liha 1',meat2:'Liha 2',ambient:'Välisõhk',humidity:'Õhuniiskus'};let initial=true,pinDone=false,pending=false;
+const $=id=>document.getElementById(id);
+for(const [key,label] of Object.entries(labels)){
+ const card=document.createElement('div');card.className='card';card.textContent=label;const value=document.createElement('strong');value.id='r_'+key;value.textContent='—';card.append(value);$('readings').append(card);
+ const wrap=document.createElement('div'),lab=document.createElement('label');lab.textContent=label;const inp=document.createElement('input');inp.type='number';inp.step='.1';inp.id='s_'+key;inp.min=key==='humidity'?0:-55;inp.max=key==='humidity'?100:125;lab.append(inp);wrap.append(lab);const missing=document.createElement('label'),check=document.createElement('input');check.type='checkbox';check.id='missing_'+key;missing.append(check,document.createTextNode(' Puudub'));wrap.append(missing);$('siminputs').append(wrap);
+}
+async function send(path,data){$('message').textContent='';try{const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Smoker':'1'},body:JSON.stringify(data)});const body=await response.json();if(!response.ok)throw Error(body.error||'Päring ebaõnnestus.');$('message').textContent='Tehtud.';await poll();}catch(e){$('message').textContent=e.message;}}
+$('settings').onsubmit=e=>{e.preventDefault();const data={};for(const [key,value] of new FormData(e.target))data[key]=key.startsWith('food')?value:Number(value);send('/api/settings',data);};
+$('simform').onsubmit=e=>{e.preventDefault();const data={};for(const key of Object.keys(labels)){if(!$('missing_'+key).checked&&$('s_'+key).value===''){$('message').textContent='Sisesta kõik näidud või märgi puuduvaks.';return;}data[key]=$('missing_'+key).checked?null:Number($('s_'+key).value);}send('/api/simulation',data);};
+$('start').onclick=()=>send('/api/start',{});$('stop').onclick=()=>send('/api/stop',{});
+async function poll(){if(pending)return;pending=true;try{const response=await fetch('/api/state',{cache:'no-store'});if(!response.ok)throw Error('Ühenduse viga');const st=await response.json();$('connection').textContent='Ühendatud · näidu vanus '+st.sensors.age_seconds+' s';$('mode').textContent=st.source==='simulation'?'SIMULATSIOON':'PÄRISANDURID';$('simulation').hidden=st.source!=='simulation';$('status').textContent=st.status;$('target').textContent=st.settings.target+' °C';$('start').disabled=st.running;$('stop').disabled=false;
+for(const key of Object.keys(labels)){$('r_'+key).textContent=st.sensors[key]===null?'—':st.sensors[key].toFixed(1)+(key==='humidity'?' %':' °C');if(initial)$('s_'+key).value=st.sensors[key]??'';}
+for(const i of [1,2]){const value=st.sensors['meat'+i],target=st.settings['meat'+i+'_target'];$('meat_status_'+i).textContent=value===null?'Sondi näit puudub':value.toFixed(1)+' °C / siht '+target+' °C'+(value>=target?' · SIHT SAAVUTATUD':'');}
+$('average').textContent=st.sensors.upper!==null&&st.sensors.lower!==null?((st.sensors.upper+st.sensors.lower)/2).toFixed(1)+' °C':'—';
+$('commands').textContent='Kambri siiber '+st.commands.chamber+'% · Möödaviik '+st.commands.bypass+'% · Ventilaator '+(st.commands.fan?'SEES':'VÄLJAS')+' · Summer '+(st.commands.alarm?'HOIATUS':'vaikne');
+$('outputs').textContent='Füüsilised väljundid: servod '+(st.physical_outputs.servos?'lubatud':'keelatud')+', ventilaator '+(st.physical_outputs.fan?'lubatud':'keelatud')+', summer '+(st.physical_outputs.buzzer?'lubatud':'keelatud');
+$('warnings').replaceChildren();for(const warning of st.warnings){const p=document.createElement('p');p.textContent=warning;$('warnings').append(p);}
+drawTrends(st.trends);
+$('roms').textContent=st.source==='simulation'?'Simulatsioonis pärisandureid ei otsita.':st.roms.join('\n')||'Sonde ei leitud.';$('display').textContent=st.display;
+if(initial){for(const [k,v] of Object.entries(st.settings)){const element=$('settings').elements.namedItem(k);if(element)element.value=v;}initial=false;}
+if(!pinDone){for(const row of st.pins){const tr=document.createElement('tr');for(const text of row){const td=document.createElement('td');td.textContent=text;tr.append(td);}$('pins').append(tr);}pinDone=true;}
+}catch(e){$('connection').textContent='Ühendus puudub. Kontrolli Suitsuahi-DEMO Wi-Fi võrku.';$('start').disabled=true;}finally{pending=false;}}
+function drawTrends(t){
+ $('eta').textContent=t.meat_minutes.map((m,i)=>'Liha '+(i+1)+': '+(m===null?'prognoosiks pole veel piisavalt tõusvaid näite':m===0?'siht saavutatud':'umbes '+m+' min sihini')).join(' · ');
+ $('heat').textContent=t.heat_warning||'';
+ const c=$('chart').getContext('2d'),w=720,h=220;c.clearRect(0,0,w,h);c.font='12px system-ui';
+ const points=t.history,valid=points.flatMap(p=>p.slice(1).filter(v=>v!==null));
+ if(!valid.length){c.fillStyle='#abbfcd';c.fillText('Esimesed näidud ilmuvad minuti jooksul.',40,100);return;}
+ const low=Math.floor((Math.min(...valid)-5)/10)*10,high=Math.max(low+20,Math.ceil((Math.max(...valid)+5)/10)*10),span=Math.max(60,points.at(-1)[0]-points[0][0]);
+ for(let k=0;k<=4;k++){const y=15+k*45;c.strokeStyle='#354654';c.beginPath();c.moveTo(40,y);c.lineTo(710,y);c.stroke();c.fillStyle='#abbfcd';c.fillText(Math.round(high-(high-low)*k/4)+' C',0,y+4);}
+ ['#ffad64','#ffe082','#82d9a1','#7bbdff'].forEach((color,j)=>{c.strokeStyle=color;c.lineWidth=2;c.beginPath();let active=false;for(const p of points){if(p[j+1]===null){active=false;continue;}const x=40+(p[0]-points[0][0])/span*670,y=15+(high-p[j+1])/(high-low)*180;if(active)c.lineTo(x,y);else c.moveTo(x,y);active=true;}c.stroke();});
+ c.fillStyle='#abbfcd';c.fillText('Algus',40,216);c.fillText(Math.round(span/60)+' min',660,216);
+}
+poll();setInterval(poll,2000);
+</script></html>
